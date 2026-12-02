@@ -1,0 +1,79 @@
+Extension: DEAD ZONE, a zombie-survival game played on your drawing
+
+DEAD ZONE turns the drawing that is open in the animator into the map of a
+top-down, twin-stick zombie-survival roguelike. A "PLAY DEAD ZONE" button under
+the sliders replaces the animation canvas with the game, and "STOP GAME" (or Q
+in the game) returns to the animator. Every path the user's draw function
+returns becomes a solid wall: the player cannot walk through it, zombies cannot
+walk through it, and bullets cannot pass through it. So the shape a student
+writes in code decides how the level plays, and changing the drawing changes the
+game. Because the map is the drawing, changing the drawing while playing (editing
+the code so the paths change, moving the shape slider, or picking another
+drawing from the drop-down) ends the run with a "THE MAP CHANGED" screen.
+Restarting then plays on the new map.
+
+Controls and combat
+- WASD or the arrow keys move; Shift sprints, which uses a stamina bar that
+  refills when you stop sprinting. The mouse does nothing during play.
+- The player's gun fires automatically at the closest zombie it can see. Walls
+  block line of sight, so zombies behind the drawing are safe from your gun.
+- There is no reloading. Ammo only runs out, and has to be refilled from drops.
+
+Zombies
+- Walkers are slow and arrive in clusters. Sprinters are fast and fragile, and
+  rush the player when they see them nearby. Brutes are large and tough, hit
+  hard, drop extra XP, may drop a gear, and burst when they die, shaking the
+  screen.
+- Zombies find their way around the walls with a breadth-first search over a
+  grid laid on the map, and only spawn in the open area the player is in, far
+  from the player.
+- As time passes and as the player collects gears, zombies spawn more often and
+  get more health and damage.
+
+Leveling and loot
+- Dead zombies drop glowing XP gems that are pulled toward the player when
+  nearby. Filling the XP bar levels up and applies a random perk at once (more
+  damage, faster fire, more health, faster movement, more stamina, a bigger gem
+  magnet, piercing bullets, health regeneration, or more ammo).
+- Reaching level 10 wins. The XP needed per level grows steeply, so that only a
+  small share of runs (about 10%) should get there.
+- Half of kills drop a consumable: ammo, a medkit, body armor, or a speed buff.
+- Crates appear around the map every few seconds. Opening one by walking into it
+  gives gears, two consumables, and sometimes a timed special weapon: spray fire
+  (fast, spread-out shots that use no ammo) or 360 fire (rings of bullets in
+  every direction). A crate always adds ammo when the player has none, and a
+  medkit when health is low.
+
+Look, sound and feel
+- A retro, gritty arcade style: dark asphalt streets with cracks and faded lane
+  lines, a hazard-striped border, the drawing's paths drawn as hazard-striped
+  concrete barriers, neon green and red interface accents, chunky pixels, and
+  monospace text. A CRT scanline overlay can be switched on and off (C).
+- Muzzle flashes, bullet tracers, knockback when zombies are hit, floating damage
+  numbers, screen shake on damage and explosions, and blood splatters that fade
+  over time.
+- Sound effects for gunshots, hits, deaths, explosions, pickups, gears and
+  level-ups are synthesized with the Web Audio API, with a mute toggle (M).
+
+Interface
+- The heads-up display at the top left shows health (with armor), stamina, the
+  level and XP progress bar, the current weapon and ammo, active power-ups, the
+  kill counter, and gears collected.
+- When the player dies, wins, or the map changes, a Game Over screen shows
+  zombies killed, gears collected, time survived, and level reached, with
+  Restart (R) and Quit (Q) buttons.
+
+How it is built
+- The game is one self-contained JavaScript module, src/game_ffi.mjs, with no
+  images or audio files: everything is drawn with the Canvas 2D API and every
+  sound is synthesized. src/game.gleam exposes it to Gleam with three functions:
+  start, stop, and set_walls.
+- app.gleam sends each drawing's paths to the game as walls whenever it sends
+  them to the animation canvas, adds the Play/Stop button, and shows a
+  <canvas id="game-canvas"> over the animation while playing.
+- The game runs its own requestAnimationFrame loop and reuses pooled objects for
+  bullets, particles, zombies, gems, pickups, damage numbers and blood, so long
+  runs stay smooth.
+- None of the animator's existing behavior changes when the game isn't being
+  played: the drawing menu, saved library, sliders, error messages and
+  animation all work as before.

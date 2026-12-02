@@ -1,0 +1,19 @@
+# Build output (GitHub Actions rebuilds the site; see .github/workflows/pages.yml)
+build/
+*.beam
+erl_crash.dump
+
+# Private course records: never publish these
+.provenance/
+.provenance-manifest
+.server_logs/
+*.zip
+
+# Course autograder files (Gradescope uses its own copies)
+test/
+grading/
+grader.json
+
+# Local editor and agent settings
+.claude/
+.vscode/

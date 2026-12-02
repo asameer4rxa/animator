@@ -1,0 +1,288 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* The interpreter's List(Path) (or its error), shown as text before the
+   animation pane is built. */
+.output {
+  align-self: stretch;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cfe3ff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .output { padding-top: 48px; }
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+/* The shape and speed sliders, over the top-right of the animation area. */
+.controls {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  max-width: calc(100% - 24px);
+  box-sizing: border-box;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid #2a2a44;
+  border-radius: 6px;
+  background: rgba(20, 20, 36, 0.9);
+  color: #cfe3ff;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+}
+.control {
+  display: grid;
+  /* The slider takes whatever width is left, up to 160px. */
+  grid-template-columns: 7.5em minmax(40px, 160px) 3.5em;
+  align-items: center;
+  gap: 8px;
+}
+.control-label { color: #8a9ab0; }
+.control-slider { width: 100%; accent-color: #7fd1ff; }
+/* The drawing menu spans the slider and value columns. */
+.control-select {
+  grid-column: 2 / 4;
+  min-width: 0;
+  padding: 3px 6px;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #14142a;
+  color: #cfe3ff;
+  font: inherit;
+}
+.control-value { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* The DEAD ZONE game, drawn over the animation canvas at the same size. Its
+   small backing store is scaled up with crisp pixels for a retro look. */
+.game-canvas {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  z-index: 4;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  image-rendering: pixelated;
+  background: #050507;
+}
+.game-btn {
+  margin-top: 2px;
+  padding: 5px 8px;
+  border: 1px solid #39ff14;
+  border-radius: 4px;
+  background: #0b140b;
+  color: #39ff14;
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+.game-btn:hover { background: #143014; }
+/* While playing, fade the controls so they don't hide the game, until hovered. */
+.canvas-area:has(.game-canvas) .controls { opacity: 0.3; transition: opacity 0.15s; }
+.canvas-area:has(.game-canvas) .controls:hover,
+.canvas-area:has(.game-canvas) .controls:focus-within { opacity: 1; }
+.game-btn.playing { border-color: #ff2a3d; color: #ff2a3d; background: #1a0a0c; }
+.game-btn.playing:hover { background: #2e0f13; }
+
+/* Why the current code can't be drawn, over the bottom of the animation area.
+   The canvas behind it keeps the last drawing that worked. */
+.error-banner {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 5;
+  max-height: 40%;
+  overflow: auto;
+  padding: 10px 14px;
+  border: 1px solid #ff6b6b;
+  border-left-width: 4px;
+  border-radius: 6px;
+  background: rgba(40, 10, 16, 0.94);
+  color: #ffd6d6;
+}
+.error-title {
+  font-weight: 600;
+  font-size: 13px;
+  color: #ff8a8a;
+  margin-bottom: 4px;
+}
+.error-message {
+  margin: 0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+

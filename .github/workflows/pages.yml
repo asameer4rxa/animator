@@ -1,0 +1,48 @@
+# Build the app with Gleam and publish it to GitHub Pages on every push to main.
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: erlef/setup-beam@v1
+        with:
+          otp-version: false
+          gleam-version: "1.19.2"
+      - run: gleam build --target javascript
+      # The site is index.html, the stylesheet, and the compiled JavaScript at
+      # the path index.html imports it from.
+      - name: Collect the site
+        run: |
+          mkdir -p _site/build/dev
+          cp index.html animator.css _site/
+          cp -r build/dev/javascript _site/build/dev/
+          touch _site/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
