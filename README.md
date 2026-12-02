@@ -41,6 +41,11 @@ The canvas runs from −500 to 500 in both directions, with (0, 0) in the centre
 and y growing downward. `Path(shape, start, end, thickness)` draws its shape
 between times `start` and `end`, in tenths of a second.
 
+For a bigger example, [drawings/arena.gleam](drawings/arena.gleam) draws square
+rings with a doorway in each. `shape_slider` adds rings and turns the doorways,
+and it makes a good DEAD ZONE map. To try it, choose **New drawing…**, name it,
+and paste the file's code into the editor.
+
 ## DEAD ZONE
 
 Click **▶ PLAY DEAD ZONE** under the sliders to play on the open drawing.
@@ -93,6 +98,7 @@ gleam build   # compile to build/dev/javascript
 | `src/editor.gleam`, `src/editor_ffi.mjs` | The CodeMirror code editor and the built-ins reference |
 | `src/data.gleam`, `src/data_ffi.mjs` | The library of saved drawings, kept in localStorage |
 | `src/examples.gleam` | The example drawings |
+| `drawings/arena.gleam` | The arena drawing, to paste into the app |
 | `src/game.gleam`, `src/game_ffi.mjs` | The DEAD ZONE game |
 | `index.html`, `animator.css` | The page and its styles |
 | `.github/workflows/pages.yml` | Builds the app and publishes it to GitHub Pages on every push to `main` |
