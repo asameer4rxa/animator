@@ -24,9 +24,9 @@ drawing: every path you draw becomes a wall.
   change shape as you drag it.
 - **speed** sets the animation speed from −3× to 3×. Negative speeds play the
   drawing backward, and 0 pauses it.
-- **drawing** switches between saved drawings. It starts with four examples
-  (`fan`, `square_spiral`, `string_art` and `tree`), and **New drawing…** asks
-  for a name and creates one. Drawings are saved in your browser's
+- **drawing** switches between saved drawings. It starts with the course's four
+  examples (`fan`, `square_spiral`, `string_art` and `tree`) plus my `arena`,
+  and **New drawing…** asks for a name and creates one. Drawings are saved in your browser's
   localStorage, so reloading the page keeps your code and the open drawing.
 
 A drawing that draws one line from the centre:
@@ -41,10 +41,10 @@ The canvas runs from −500 to 500 in both directions, with (0, 0) in the centre
 and y growing downward. `Path(shape, start, end, thickness)` draws its shape
 between times `start` and `end`, in tenths of a second.
 
-For a bigger example, [drawings/arena.gleam](drawings/arena.gleam) draws square
-rings with a doorway in each. `shape_slider` adds rings and turns the doorways,
-and it makes a good DEAD ZONE map. To try it, choose **New drawing…**, name it,
-and paste the file's code into the editor.
+For a bigger example, choose **arena** in the drawing menu (its code is also in
+[drawings/arena.gleam](drawings/arena.gleam)). It draws square rings with a
+doorway in each. `shape_slider` adds rings and turns the doorways, and it makes
+a good DEAD ZONE map.
 
 ## DEAD ZONE
 
@@ -97,8 +97,9 @@ gleam build   # compile to build/dev/javascript
 | `src/drawing.gleam`, `src/render.gleam`, `src/canvas.mjs` | Turning paths into the animation on the canvas |
 | `src/editor.gleam`, `src/editor_ffi.mjs` | The CodeMirror code editor and the built-ins reference |
 | `src/data.gleam`, `src/data_ffi.mjs` | The library of saved drawings, kept in localStorage |
-| `src/examples.gleam` | The example drawings |
-| `drawings/arena.gleam` | The arena drawing, to paste into the app |
+| `src/examples.gleam` | The course's example drawings |
+| `src/extra_drawings.gleam` | My added starting drawings (`arena`) |
+| `drawings/arena.gleam` | The arena drawing's code, on its own |
 | `src/game.gleam`, `src/game_ffi.mjs` | The DEAD ZONE game |
 | `index.html`, `animator.css` | The page and its styles |
 | `.github/workflows/pages.yml` | Builds the app and publishes it to GitHub Pages on every push to `main` |

@@ -2,6 +2,7 @@
 //// function.
 
 import examples
+import extra_drawings
 import gleam/dynamic/decode
 import gleam/json
 import gleam/list
@@ -27,11 +28,17 @@ pub const new_drawing_source =
 }
 "
 
-/// The library a browser with nothing saved starts with: examples.all, with the
-/// first example open.
+/// The drawings every library starts with: the course's examples.all, then
+/// extra_drawings.all.
+pub fn starting_drawings() -> List(Drawing) {
+  list.append(examples.all, extra_drawings.all)
+  |> list.map(fn(entry) { Drawing(entry.0, entry.1) })
+}
+
+/// The library a browser with nothing saved starts with: the starting drawings,
+/// with the first example open.
 pub fn examples_library() -> Library {
-  let drawings =
-    list.map(examples.all, fn(example) { Drawing(example.0, example.1) })
+  let drawings = starting_drawings()
   case drawings {
     [first, ..] -> Library(drawings, first.name)
     // examples.all is never empty, but keep the library valid if it were.
@@ -92,11 +99,23 @@ pub fn create(library: Library, name: String) -> Library {
 pub const storage_key = "animator-library"
 
 /// The library saved in localStorage, or examples_library() if nothing usable is
-/// saved there.
+/// saved there. A saved library gets any starting drawing it doesn't have yet,
+/// so drawings added to the app later reach browsers that visited before.
 pub fn load() -> Library {
-  storage_get(storage_key)
-  |> result.try(from_json)
-  |> result.unwrap(examples_library())
+  case storage_get(storage_key) |> result.try(from_json) {
+    Ok(library) -> add_missing_starting_drawings(library)
+    Error(Nil) -> examples_library()
+  }
+}
+
+/// Append each starting drawing whose name isn't in the library. A drawing the
+/// user already has under that name is left as it is.
+pub fn add_missing_starting_drawings(library: Library) -> Library {
+  let missing =
+    list.filter(starting_drawings(), fn(start) {
+      !list.any(library.drawings, fn(d) { d.name == start.name })
+    })
+  Library(..library, drawings: list.append(library.drawings, missing))
 }
 
 /// Save the library to localStorage, replacing what was there.
