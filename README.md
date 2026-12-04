@@ -60,6 +60,7 @@ drawing) ends the run, because the map changed.
 | C | Turn the CRT scanlines on or off |
 | R | Restart (on the Game Over screen) |
 | Q / Esc | Quit back to the animator |
+| type `faster` | Cheat: 3× fire rate and unlimited ammo until you stop the game |
 
 - Your gun fires by itself at the nearest zombie you can see. Walls block both
   bullets and line of sight, and there is no reload: ammo only runs out.

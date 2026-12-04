@@ -18,6 +18,9 @@ Controls and combat
 - The player's gun fires automatically at the closest zombie it can see. Walls
   block line of sight, so zombies behind the drawing are safe from your gun.
 - There is no reloading. Ammo only runs out, and has to be refilled from drops.
+- Cheat code: typing "faster" at any time on the game screen gives every gun 3x
+  fire rate and unlimited ammo, and nothing else. It lasts through restarts
+  until the player stops the game.
 
 Zombies
 - Walkers are slow and arrive in clusters. Sprinters are fast and fragile, and

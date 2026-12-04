@@ -157,6 +157,8 @@ export function startGame(quit) {
 
 export function stopGame() {
   running = false;
+  cheat = false;
+  typed = "";
   cancelAnimationFrame(rafId);
   s = null;
   keys.clear();
@@ -617,11 +619,11 @@ function updateShooting(dt, p) {
   if (t && s.fireCd <= 0) {
     if (s.spray > 0) {
       fire(p, p.aim + rand(-0.22, 0.22), 15 * s.perks.dmg, COLORS.yellow);
-      s.fireCd = 1 / (12 * s.perks.rate);
-    } else if (s.ammo > 0) {
+      nextShotIn(1 / (12 * fireRate()), dt);
+    } else if (s.ammo > 0 || cheat) {
       fire(p, p.aim + rand(-0.03, 0.03), 22 * s.perks.dmg, COLORS.white);
-      s.ammo -= 1;
-      s.fireCd = 1 / (3.6 * s.perks.rate);
+      if (!cheat) s.ammo -= 1;
+      nextShotIn(1 / (3.6 * fireRate()), dt);
     } else if (s.noAmmoCd <= 0) {
       sfx.empty();
       s.noAmmoCd = 0.8;
@@ -636,9 +638,43 @@ function updateShooting(dt, p) {
       for (let i = 0; i < n; i++) {
         fire(p, off + (i / n) * Math.PI * 2, 14 * s.perks.dmg, COLORS.magenta, true);
       }
-      s.ringCd = 0.45;
+      s.ringCd = 0.45 / (cheat ? CHEAT_FIRE_RATE : 1);
       sfx.ring();
     }
+  }
+}
+
+// Shots per second, as a multiple of the gun's base rate: the fire-rate perks,
+// tripled while the cheat is on.
+const fireRate = () => s.perks.rate * (cheat ? CHEAT_FIRE_RATE : 1);
+
+// Wait `interval` seconds before the next shot, carrying over the part of this
+// frame the cooldown overshot (at most one frame), so the real rate matches the
+// intended one instead of rounding every shot up to a whole frame.
+function nextShotIn(interval, dt) {
+  s.fireCd = Math.max(s.fireCd, -dt) + interval;
+}
+
+// ── Cheat code ─────────────────────────────────────────────────────────────────
+// Typing CHEAT_CODE on the game screen at any time (playing or Game Over) turns
+// on 3x fire rate for every gun and unlimited ammo, and nothing else. It stays on
+// through restarts until the player stops the game.
+
+const CHEAT_CODE = "faster";
+const CHEAT_FIRE_RATE = 3;
+let cheat = false;
+let typed = ""; // the last few letters typed, to match against CHEAT_CODE
+
+function trackCheat(e) {
+  if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  // Only single characters count, so Shift or the arrow keys don't break a code.
+  if (typeof e.key !== "string" || e.key.length !== 1) return;
+  typed = (typed + e.key.toLowerCase()).slice(-CHEAT_CODE.length);
+  if (typed === CHEAT_CODE && !cheat) {
+    cheat = true;
+    typed = "";
+    banner("CHEAT: FASTER", "3x FIRE RATE + UNLIMITED AMMO");
+    sfx.levelup();
   }
 }
 
@@ -1643,10 +1679,13 @@ function drawHud() {
   }
   ctx.fillStyle = wColor;
   ctx.fillText(weapon, x + 8, y + 55);
-  const empty = s.ammo === 0;
-  ctx.fillStyle = empty && Math.floor(s.time * 4) % 2 === 0 ? COLORS.red : COLORS.yellow;
+  const empty = s.ammo === 0 && !cheat;
+  ctx.fillStyle = cheat
+    ? COLORS.magenta
+    : empty && Math.floor(s.time * 4) % 2 === 0 ? COLORS.red : COLORS.yellow;
   ctx.textAlign = "right";
-  ctx.fillText(empty ? "NO AMMO" : `AMMO ${String(s.ammo).padStart(3, "0")}`, x + 174, y + 55);
+  const ammoText = cheat ? "AMMO INF 3x" : empty ? "NO AMMO" : `AMMO ${String(s.ammo).padStart(3, "0")}`;
+  ctx.fillText(ammoText, x + 174, y + 55);
   ctx.textAlign = "left";
   const effects = [];
   if (s.ring > 0) effects.push(`360 ${s.ring.toFixed(0)}s`);
@@ -1797,6 +1836,7 @@ function typingElsewhere(e) {
 function onKeyDown(e) {
   if (!running || !s || typingElsewhere(e)) return;
   ensureAudio();
+  trackCheat(e);
   if (GAME_KEYS.has(e.code)) {
     e.preventDefault();
     if (s.phase === "playing") keys.add(e.code);
